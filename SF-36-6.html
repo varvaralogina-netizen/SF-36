@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опросник качества жизни SF-36</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1em;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .validation-info {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .main-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            flex-wrap: wrap;
+        }
+        
+        .main-tab-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            background: none;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+            text-align: center;
+        }
+        
+        .main-tab-btn.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            min-height: 600px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .form-section, .results-section, .data-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            font-size: 1.3em;
+        }
+        
+        .patient-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-item label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #444;
+            font-size: 0.95em;
+        }
+        
+        .info-item input, .info-item select, .info-item textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+        
+        .question-group {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .question-group h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.4;
+        }
+        
+        .question-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .question-table th {
+            background: #f1f3f5;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            border: 1px solid #ddd;
+        }
+        
+        .question-table td {
+            padding: 10px 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 0.9em;
+            vertical-align: middle;
+        }
+        
+        .question-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 6px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-size: 0.9em;
+            line-height: 1.3;
+            min-height: 60px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .option-label:hover {
+            background: #e9ecef;
+        }
+        
+        .option-label.selected {
+            background: #667eea;
+            color: white;
+        }
+        
+        .option-label input[type="radio"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        
+        .population-selector {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .pop-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+        
+        .pop-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+            color: #212529;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+        }
+        
+        .results {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+        
+        .domain-result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid transparent;
+        }
+        
+        .domain-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .score-bar {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4cd964, #5ac8fa);
+            transition: width 1s ease;
+        }
+        
+        .summary-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            border-top: 5px solid #667eea;
+        }
+        
+        .summary-card:nth-child(2) {
+            border-top-color: #4CAF50;
+        }
+        
+        .summary-value {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin: 15px 0;
+            color: #667eea;
+        }
+        
+        .summary-card:nth-child(2) .summary-value {
+            color: #4CAF50;
+        }
+        
+        .summary-label {
+            color: #666;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+        
+        .interpretation {
+            margin-top: 25px;
+            padding: 20px;
+            background: #e8f4fd;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .data-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        
+        .data-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        
+        .data-table td {
+            padding: 10px 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .data-table tr:hover {
+            background: #e9ecef;
+        }
+        
+        .import-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .file-input {
+            padding: 10px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            margin: 15px 0;
+            background: #f8f9fa;
+        }
+        
+        .required-star {
+            color: #dc3545;
+            margin-left: 3px;
+        }
+        
+        .disease-status {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+        
+        .status-option {
+            flex: 1;
+            position: relative;
+        }
+        
+        .status-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .status-text {
+            display: block;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+            font-weight: 500;
+            word-wrap: break-word;
+        }
+        
+        .status-option input[type="radio"]:checked + .status-text {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .status-option:hover .status-text {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4cd964, #5ac8fa);
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .form-instruction {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #856404;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .norm-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #17a2b8;
+            font-size: 0.9em;
+        }
+        
+        .norm-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        
+        .norm-table th, .norm-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        .norm-table th {
+            background: #f1f3f5;
+            font-weight: 600;
+        }
+        
+        .norm-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .export-options {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .sample-data {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #20c997;
+            font-size: 0.85em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .sample-data table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: monospace;
+            font-size: 0.8em;
+        }
+        
+        .sample-data th, .sample-data td {
+            padding: 5px 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        .sample-data th {
+            background: #f1f3f5;
+        }
+        
+        .warning-note {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .formula-box {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            font-family: monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        
+        .survey-link-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #9c27b0;
+        }
+        
+        .survey-link {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .survey-link input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .form-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .form-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .form-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .form-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+        
+        .domain-title {
+            color: #2c3e50;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .option-label {
+                font-size: 0.8em;
+                padding: 6px 4px;
+                min-height: 50px;
+            }
+            
+            .pop-btn {
+                min-width: 150px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .main-tab-btn {
+                min-width: 150px;
+                padding: 12px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Опросник качества жизни SF-36</h1>
+            <p>Полная версия с автоматической обработкой данных</p>
+            <div class="validation-info">
+                Русская версия SF-36 валидирована Межнациональным центром исследования качества жизни г. Санкт-Петербурга<br>
+                <em>Новик А.А, Ионова Т.И. Руководство по исследованию качества жизни в медицине. М., ОЛМА-ПРЕСС, 2002, 314с.</em>
+            </div>
+        </div>
+        
+        <div class="main-tabs">
+            <button class="main-tab-btn active" onclick="switchMainTab('patient')">👨‍⚕️ Для пациента</button>
+            <button class="main-tab-btn" onclick="switchMainTab('batch')">📊 Обработка выборки</button>
+            <button class="main-tab-btn" onclick="switchMainTab('database')">🗄️ База данных</button>
+            <button class="main-tab-btn" onclick="switchMainTab('share')">📤 Отправить форму</button>
+        </div>
+        
+        <!-- Вкладка для пациента -->
+        <div id="patient-tab" class="tab-content active">
+            <div class="content">
+                <div class="form-section" style="flex: 1.5;">
+                    <h2 class="section-title">📝 Анкета пациента</h2>
+                    
+                    <div class="patient-info">
+                        <div class="info-row">
+                            <div class="info-item">
+                                <label>Дата опроса <span class="required-star">*</span></label>
+                                <input type="date" id="survey-date" required>
+                            </div>
+                            <div class="info-item">
+                                <label>Пол <span class="required-star">*</span></label>
+                                <select id="gender" required>
+                                    <option value="">Выберите...</option>
+                                    <option value="male">Мужской</option>
+                                    <option value="female">Женский</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="info-row">
+                            <div class="info-item">
+                                <label>Возраст (лет) <span class="required-star">*</span></label>
+                                <input type="number" id="age" min="18" max="120" required>
+                            </div>
+                            <div class="info-item">
+                                <label>Основное заболевание <span class="required-star">*</span></label>
+                                <input type="text" id="disease" placeholder="Например: Артериальная гипертензия" required>
+                            </div>
+                        </div>
+                        
+                        <div class="info-row">
+                            <div class="info-item">
+                                <label>Статус заболевания <span class="required-star">*</span></label>
+                                <div class="disease-status">
+                                    <label class="status-option">
+                                        <input type="radio" name="disease-status" value="remission" required> 
+                                        <span class="status-text">Ремиссия/Неактивное</span>
+                                    </label>
+                                    <label class="status-option">
+                                        <input type="radio" name="disease-status" value="active"> 
+                                        <span class="status-text">Активное/Рецидив</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-instruction">
+                        <h4>📋 Инструкция:</h4>
+                        <p>Пожалуйста, внимательно прочитайте каждый вопрос и выберите один ответ, который наиболее точно отражает Ваше состояние за последние 4 недели.</p>
+                        <p>Отвечайте на все вопросы. Ваши ответы строго конфиденциальны.</p>
+                    </div>
+                    
+                    <div class="population-selector">
+                        <button class="pop-btn active" onclick="setPopulation('RF')">Российская популяция</button>
+                        <button class="pop-btn" onclick="setPopulation('US')">Американская популяция</button>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">Заполнено: 0%</div>
+                    
+                    <div class="form-container" id="form-container">
+                        <!-- Форма будет загружена здесь динамически -->
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="calculateSF36()">📊 Рассчитать показатели</button>
+                        <button class="btn btn-secondary" onclick="savePatientData()">💾 Сохранить данные</button>
+                        <button class="btn btn-danger" onclick="clearForm()">🗑️ Очистить форму</button>
+                    </div>
+                </div>
+                
+                <div class="results-section" style="flex: 1;">
+                    <h2 class="section-title">📈 Результаты оценки качества жизни</h2>
+                    <div id="patient-summary" style="display: none; background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #4CAF50;">
+                        <!-- Сводка по пациенту будет здесь -->
+                    </div>
+                    
+                    <div id="results-placeholder">
+                        <div style="text-align: center; color: #666; padding: 40px 20px;">
+                            <h3 style="margin-bottom: 15px; color: #555;">Для получения результатов:</h3>
+                            <p>1. Заполните данные пациента</p>
+                            <p>2. Ответьте на все вопросы опросника</p>
+                            <p>3. Нажмите кнопку "Рассчитать показатели"</p>
+                        </div>
+                    </div>
+                    
+                    <div id="results-content" style="display: none;">
+                        <div class="results">
+                            <h3 style="color: #2c3e50; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #eee;">Стандартизованные баллы (T-баллы)</h3>
+                            <div id="domain-results"></div>
+                            
+                            <div class="summary-scores">
+                                <div class="summary-card">
+                                    <div class="summary-label">Физический компонент здоровья</div>
+                                    <div class="summary-value" id="pcs-score">0.0</div>
+                                    <div class="summary-label">Physical Component Summary (PCS)*</div>
+                                </div>
+                                <div class="summary-card">
+                                    <div class="summary-label">Психологический компонент здоровья</div>
+                                    <div class="summary-value" id="mcs-score">0.0</div>
+                                    <div class="summary-label">Mental Component Summary (MCS)*</div>
+                                </div>
+                            </div>
+                            
+                            <div class="norm-info">
+                                <h4>📋 Методология расчета:</h4>
+                                <p><strong>Российская популяция:</strong> Нормы получены в исследовании "Мираж" (Новик А.А. и соавт., 2002)</p>
+                                <p><strong>Американская популяция:</strong> Нормы и коэффициенты PCS/MCS из работы Ware et al. (1994) "SF-36 Physical and Mental Health Summary Scales: A User's Manual"</p>
+                                <p><strong>*Примечание:</strong> Коэффициенты для расчета PCS и MCS взяты из американской популяции, так как для российской популяции они не разработаны.</p>
+                            </div>
+                            
+                            <div class="interpretation">
+                                <h4>📋 Интерпретация T-баллов (mean=50, SD=10):</h4>
+                                <ul>
+                                    <li><strong>20-30:</strong> Очень низкое качество жизни</li>
+                                    <li><strong>30-40:</strong> Низкое качество жизни</li>
+                                    <li><strong>40-50:</strong> Ниже среднего по популяции</li>
+                                    <li><strong>50:</strong> Среднее значение в популяции</li>
+                                    <li><strong>50-60:</strong> Выше среднего по популяции</li>
+                                    <li><strong>60-70:</strong> Высокое качество жизни</li>
+                                    <li><strong>70+:</strong> Очень высокое качество жизни</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Вкладка для обработки выборки -->
+        <div id="batch-tab" class="tab-content">
+            <div class="content">
+                <div class="form-section">
+                    <h2 class="section-title">📁 Импорт данных выборки</h2>
+                    
+                    <div class="import-section">
+                        <h3>📋 Подготовка данных для импорта:</h3>
+                        
+                        <div class="sample-data">
+                            <h4>Пример Excel файла (первые 3 строки):</h4>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Date</th>
+                                        <th>Gender</th>
+                                        <th>Age</th>
+                                        <th>Disease</th>
+                                        <th>Status</th>
+                                        <th>Q1</th>
+                                        <th>Q2</th>
+                                        <th>Q3A</th>
+                                        <th>Q3B</th>
+                                        <th>Q3C</th>
+                                        <th>Q3D</th>
+                                        <th>Q3E</th>
+                                        <th>Q3F</th>
+                                        <th>Q3G</th>
+                                        <th>Q3H</th>
+                                        <th>Q3I</th>
+                                        <th>Q3J</th>
+                                        <th>Q4A</th>
+                                        <th>Q4B</th>
+                                        <th>Q4C</th>
+                                        <th>Q4D</th>
+                                        <th>Q5A</th>
+                                        <th>Q5B</th>
+                                        <th>Q5C</th>
+                                        <th>Q6</th>
+                                        <th>Q7</th>
+                                        <th>Q8</th>
+                                        <th>Q9A</th>
+                                        <th>Q9B</th>
+                                        <th>Q9C</th>
+                                        <th>Q9D</th>
+                                        <th>Q9E</th>
+                                        <th>Q9F</th>
+                                        <th>Q9G</th>
+                                        <th>Q9H</th>
+                                        <th>Q9I</th>
+                                        <th>Q10</th>
+                                        <th>Q11A</th>
+                                        <th>Q11B</th>
+                                        <th>Q11C</th>
+                                        <th>Q11D</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>PAT001</td>
+                                        <td>2024-01-15</td>
+                                        <td>male</td>
+                                        <td>45</td>
+                                        <td>Артериальная гипертензия</td>
+                                        <td>remission</td>
+                                        <td>3</td><td>3</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td>
+                                        <td>3</td><td>3</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td>
+                                        <td>2</td><td>2</td><td>4</td><td>4</td><td>5</td><td>4</td><td>4</td><td>5</td><td>4</td><td>4</td><td>4</td>
+                                        <td>3</td><td>2</td><td>3</td><td>4</td><td>3</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <p><strong>Формат кодировки ответов:</strong></p>
+                        <ul style="font-size: 0.9em; columns: 2; column-gap: 20px;">
+                            <li><strong>Q1, Q2:</strong> 1-5 (1=Отличное, 5=Плохое)</li>
+                            <li><strong>Q3A-Q3J:</strong> 1-3 (1=Да, значительно ограничивает, 3=Нет, совсем не ограничивает)</li>
+                            <li><strong>Q4A-Q4D, Q5A-Q5C:</strong> 1-2 (1=Да, 2=Нет)</li>
+                            <li><strong>Q6, Q8, Q10:</strong> 1-5 (1=Совсем не мешало, 5=Очень сильно)</li>
+                            <li><strong>Q7:</strong> 1-6 (1=Совсем не испытывал(а), 6=Очень сильную)</li>
+                            <li><strong>Q9A-Q9I:</strong> 1-6 (1=Все время, 6=Ни разу)</li>
+                            <li><strong>Q11A-Q11D:</strong> 1-5 (1=Определенно верно, 5=Определенно неверно)</li>
+                        </ul>
+                        
+                        <div class="file-input">
+                            <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleFileImport(this.files)">
+                            <label for="excel-file" class="btn btn-warning">📁 Выбрать Excel/CSV файл</label>
+                            <p style="margin-top: 10px; color: #666;">Поддерживаются форматы: .xlsx, .xls, .csv</p>
+                        </div>
+                        
+                        <div id="file-preview" style="display: none; margin-top: 15px;">
+                            <h4>Предпросмотр данных:</h4>
+                            <div class="data-table-container" style="max-height: 200px;">
+                                <table class="data-table" id="preview-table"></table>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="processBatchData()" id="process-btn" disabled>🔄 Обработать выборку</button>
+                            <button class="btn btn-info" onclick="downloadTemplate()">📥 Скачать шаблон Excel</button>
+                            <button class="btn btn-danger" onclick="clearBatchData()">🗑️ Очистить данные</button>
+                        </div>
+                    </div>
+                    
+                    <div id="batch-results" style="display: none;">
+                        <h3 class="section-title">📊 Результаты обработки выборки</h3>
+                        <div class="stats-grid" id="batch-stats">
+                            <!-- Статистика будет здесь -->
+                        </div>
+                        
+                        <div class="data-table-container">
+                            <table class="data-table" id="batch-table">
+                                <!-- Таблица данных будет здесь -->
+                            </table>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="exportBatchResults('csv')">📊 Экспорт результатов (CSV)</button>
+                            <button class="btn btn-info" onclick="exportBatchResults('excel')">📈 Экспорт в Excel</button>
+                            <button class="btn" onclick="importToDatabase()">💾 Импорт в базу данных</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title">📈 Статистика выборки</h2>
+                    
+                    <div id="batch-summary">
+                        <div style="text-align: center; color: #666; padding: 40px 20px;">
+                            <h3 style="margin-bottom: 15px; color: #555;">Для анализа выборки:</h3>
+                            <p>1. Импортируйте данные из Excel/CSV файла</p>
+                            <p>2. Нажмите "Обработать выборку"</p>
+                            <p>3. Просмотрите статистику и результаты</p>
+                        </div>
+                    </div>
+                    
+                    <div id="detailed-stats" style="display: none;">
+                        <div class="results">
+                            <h3>📊 Описательная статистика</h3>
+                            <div class="stats-grid" id="sample-stats">
+                                <!-- Статистика выборки будет здесь -->
+                            </div>
+                            
+                            <h3 style="margin-top: 30px;">📈 Средние значения по шкалам</h3>
+                            <div class="data-table-container">
+                                <table class="data-table" id="scale-stats-table">
+                                    <!-- Таблица средних по шкалам будет здесь -->
+                                </table>
+                            </div>
+                            
+                            <div class="button-group">
+                                <button class="btn btn-info" onclick="showCorrelationMatrix()">📐 Матрица корреляций</button>
+                                <button class="btn btn-warning" onclick="showGroupComparison()">👥 Сравнение групп</button>
+                                <button class="btn btn-success" onclick="generateReport()">📋 Создать отчет</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Вкладка для базы данных -->
+        <div id="database-tab" class="tab-content">
+            <div class="content">
+                <div class="form-section" style="flex: 2;">
+                    <h2 class="section-title">🗄️ База данных пациентов</h2>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="loadDatabase()">🔄 Загрузить базу данных</button>
+                        <button class="btn btn-warning" onclick="importFromShared()">📥 Импорт общих данных</button>
+                        <button class="btn btn-danger" onclick="clearDatabase()">🗑️ Очистить базу</button>
+                        <button class="btn btn-info" onclick="exportDatabase('all')">📤 Экспорт всех данных</button>
+                    </div>
+                    
+                    <div style="margin: 15px 0; display: flex; gap: 10px;">
+                        <input type="text" id="search-input" placeholder="Поиск по ID, заболеванию..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <button class="btn btn-secondary" onclick="searchDatabase()">🔍 Поиск</button>
+                        <button class="btn btn-secondary" onclick="resetSearch()">🔄 Сброс</button>
+                    </div>
+                    
+                    <div class="data-table-container">
+                        <table class="data-table" id="database-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Дата</th>
+                                    <th>Пол</th>
+                                    <th>Возраст</th>
+                                    <th>Заболевание</th>
+                                    <th>Статус</th>
+                                    <th>Популяция</th>
+                                    <th>PCS</th>
+                                    <th>MCS</th>
+                                    <th>PF</th>
+                                    <th>RP</th>
+                                    <th>BP</th>
+                                    <th>GH</th>
+                                    <th>VT</th>
+                                    <th>SF</th>
+                                    <th>RE</th>
+                                    <th>MH</th>
+                                </tr>
+                            </thead>
+                            <tbody id="database-body">
+                                <!-- Данные будут здесь -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="export-options">
+                        <h4>📤 Экспорт базы данных</h4>
+                        <div class="export-buttons">
+                            <button class="btn btn-success" onclick="exportDatabase('json')">📄 JSON</button>
+                            <button class="btn btn-info" onclick="exportDatabase('csv')">📊 CSV</button>
+                            <button class="btn" onclick="exportDatabase('excel')">📈 Excel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title">📊 Анализ базы данных</h2>
+                    
+                    <div class="stats-grid" id="database-stats">
+                        <div class="stat-card">
+                            <div class="stat-label">Всего пациентов</div>
+                            <div class="stat-value" id="total-patients">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Мужчины</div>
+                            <div class="stat-value" id="male-count">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Женщины</div>
+                            <div class="stat-value" id="female-count">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Средний возраст</div>
+                            <div class="stat-value" id="avg-age">0</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h3>📈 Распределение по шкалам</h3>
+                        <div id="distribution-chart" style="height: 300px; margin-top: 20px; background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center; color: #666;">
+                            <!-- График будет здесь -->
+                            <p>Загрузите данные для отображения графиков</p>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn" onclick="analyzeByGender()">👥 Анализ по полу</button>
+                        <button class="btn" onclick="analyzeByAge()">📊 Анализ по возрасту</button>
+                        <button class="btn" onclick="analyzeByDisease()">🏥 Анализ по заболеванию</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Вкладка для отправки формы -->
+        <div id="share-tab" class="tab-content">
+            <div class="content">
+                <div class="form-section">
+                    <h2 class="section-title">📤 Отправить форму пациентам</h2>
+                    
+                    <div class="survey-link-box">
+                        <h4>🔗 Ссылка на опросник для пациентов:</h4>
+                        <p>Отправьте эту ссылку пациентам. После заполнения опросника данные автоматически сохранятся в общую базу.</p>
+                        
+                        <div class="survey-link">
+                            <input type="text" id="survey-link" readonly value="Загрузка...">
+                            <button class="btn btn-success" onclick="copySurveyLink()">📋 Копировать ссылку</button>
+                        </div>
+                        
+                        <div class="button-group" style="margin-top: 15px;">
+                            <button class="btn btn-info" onclick="generateQRCode()">📱 Создать QR-код</button>
+                            <button class="btn" onclick="testSurveyLink()">🧪 Тестовая ссылка</button>
+                        </div>
+                    </div>
+                    
+                    <div class="import-section">
+                        <h4>📧 Отправить по email:</h4>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <input type="email" id="email-input" placeholder="Email пациента" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <button class="btn btn-success" onclick="sendEmailSurvey()">📨 Отправить</button>
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <label><input type="checkbox" id="auto-save" checked> Автоматически сохранять ответы в базу данных</label>
+                            <label style="margin-left: 15px;"><input type="checkbox" id="anonymous-mode"> Анонимный режим (без персональных данных)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="norm-info">
+                        <h4>📊 Управление полученными данными:</h4>
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="checkNewResponses()">🔄 Проверить новые ответы</button>
+                            <button class="btn btn-info" onclick="viewAllResponses()">👁️ Просмотреть все ответы</button>
+                            <button class="btn btn-warning" onclick="clearSharedResponses()">🗑️ Очистить ответы</button>
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <p><strong>Статус:</strong> <span id="shared-status">Ожидание данных...</span></p>
+                            <p><strong>Получено ответов:</strong> <span id="shared-count">0</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title">📋 Предпросмотр опросника для пациентов</h2>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 8px; border: 2px dashed #667eea;">
+                        <h3 style="color: #2c3e50; margin-bottom: 15px;">Как будет выглядеть опросник для пациента:</h3>
+                        
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+                            <h4 style="color: #667eea;">Опросник качества жизни SF-36</h4>
+                            <p>Пожалуйста, ответьте на все вопросы. Ваши ответы помогут оценить качество Вашей жизни.</p>
+                        </div>
+                        
+                        <div style="max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                            <div class="question-group" style="margin-bottom: 10px;">
+                                <h3>1. Как бы Вы в целом оценили состояние Вашего здоровья?</h3>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">
+                                    <label class="option-label"><input type="radio" name="q1"> Отличное</label>
+                                    <label class="option-label"><input type="radio" name="q1"> Очень хорошее</label>
+                                    <label class="option-label"><input type="radio" name="q1"> Хорошее</label>
+                                    <label class="option-label"><input type="radio" name="q1"> Посредственное</label>
+                                    <label class="option-label"><input type="radio" name="q1"> Плохое</label>
+                                </div>
+                            </div>
+                            
+                            <div class="question-group" style="margin-bottom: 10px;">
+                                <h3>2. Как бы Вы в целом оценили свое здоровье сейчас по сравнению с тем, что было год назад?</h3>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
+                                    <label class="option-label"><input type="radio" name="q2"> Значительно лучше</label>
+                                    <label class="option-label"><input type="radio" name="q2"> Несколько лучше</label>
+                                    <label class="option-label"><input type="radio" name="q2"> Примерно так же</label>
+                                    <label class="option-label"><input type="radio" name="q2"> Несколько хуже</label>
+                                    <label class="option-label"><input type="radio" name="q2"> Гораздо хуже</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd;">
+                            <button class="btn" style="width: 100%;">Отправить ответы</button>
+                        </div>
+                    </div>
+                    
+                    <div class="warning-note" style="margin-top: 20px;">
+                        <strong>Примечание:</strong> Пациенты получат упрощенную версию опросника без расчетов. Все ответы автоматически сохранятся в вашу базу данных.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="padding: 20px; text-align: center; color: #666; font-size: 0.85em; border-top: 1px solid #eee; background: #f8f9fa;">
+            <p>© SF-36 (Short Form Health Survey) - стандартизованный опросник для оценки качества жизни. Версия 5.0</p>
+            <p><strong>Методология:</strong> Российские нормы - исследование "Мираж" (Новик А.А., 2002). Американские нормы и коэффициенты - Ware et al. (1994)</p>
+            <p>Для корректного использования в клинических исследованиях рекомендуется дополнительная консультация с методистом.</p>
+        </div>
+    </div>
+
+    <script>
+        // ПОЛНАЯ КОНФИГУРАЦИЯ ОПРОСНИКА SF-36 (36 вопросов)
+        const SF36_QUESTIONS_FULL = [
+            {
+                domain: "Общая оценка здоровья",
+                questions: [
+                    {
+                        id: "Q1",
+                        text: "1. Как бы Вы в целом оценили состояние Вашего здоровья?",
+                        options: [
+                            {value: 1, text: "Отличное"},
+                            {value: 2, text: "Очень хорошее"},
+                            {value: 3, text: "Хорошее"},
+                            {value: 4, text: "Посредственное"},
+                            {value: 5, text: "Плохое"}
+                        ]
+                    },
+                    {
+                        id: "Q2",
+                        text: "2. Как бы Вы в целом оценили свое здоровье сейчас по сравнению с тем, что было год назад?",
+                        options: [
+                            {value: 1, text: "Значительно лучше, чем год назад"},
+                            {value: 2, text: "Несколько лучше, чем год назад"},
+                            {value: 3, text: "Примерно так же, как год назад"},
+                            {value: 4, text: "Несколько хуже, чем год назад"},
+                            {value: 5, text: "Гораздо хуже, чем год назад"}
+                        ]
+                    }
+                ]
+            },
+            {
+                domain: "Физические нагрузки",
+                instruction: "Следующие вопросы касаются физических нагрузок, с которыми Вы, возможно, сталкиваетесь в течение своего обычного дня. Ограничивает ли Вас состояние Вашего здоровья в настоящее время в выполнении перечисленных ниже физических нагрузок? Если да, то в какой степени?",
+                questions: [
+                    {id: "Q3A", text: "А. Тяжелые физические нагрузки, такие как бег, поднятие тяжестей, занятие силовыми видами спорта"},
+                    {id: "Q3B", text: "Б. Умеренные физические нагрузки, такие как передвинуть стол, поработать с пылесосом, собирать грибы или ягоды"},
+                    {id: "Q3C", text: "В. Поднять или нести сумку с продуктами"},
+                    {id: "Q3D", text: "Г. Подняться пешком по лестнице на несколько пролетов"},
+                    {id: "Q3E", text: "Д. Подняться пешком по лестнице на один пролет"},
+                    {id: "Q3F", text: "Е. Наклониться, встать на колени, присесть на корточки"},
+                    {id: "Q3G", text: "Ж. Пройти расстояние более одного километра"},
+                    {id: "Q3H", text: "З. Пройти расстояние в несколько кварталов"},
+                    {id: "Q3I", text: "И. Пройти расстояние в один квартал"},
+                    {id: "Q3J", text: "К. Самостоятельно вымыться, одеться"}
+                ],
+                options: [
+                    {value: 1, text: "Да, значительно ограничивает"},
+                    {value: 2, text: "Да, немного ограничивает"},
+                    {value: 3, text: "Нет, совсем не ограничивает"}
+                ]
+            },
+            {
+                domain: "Ролевое функционирование (физическое)",
+                instruction: "Бывало ли за последние 4 недели так, что Ваше физическое состояние вызывало затруднения в Вашей работе или другой обычной повседневной деятельности, вследствие чего:",
+                questions: [
+                    {id: "Q4A", text: "А. Пришлось сократить количество времени, затрачиваемое на работу или другие дела"},
+                    {id: "Q4B", text: "Б. Выполнили меньше, чем хотели"},
+                    {id: "Q4C", text: "В. Вы были ограничены в выполнении какого-либо определенного вида работ или другой деятельности"},
+                    {id: "Q4D", text: "Г. Были трудности при выполнении своей работы или других дел (например, они потребовали дополнительных усилий)"}
+                ],
+                options: [
+                    {value: 1, text: "Да"},
+                    {value: 2, text: "Нет"}
+                ]
+            },
+            {
+                domain: "Ролевое функционирование (эмоциональное)",
+                instruction: "Бывало ли за последние 4 недели, что Ваше эмоциональное состояние вызывало затруднения в Вашей работе или другой обычной повседневной деятельности, вследствие чего:",
+                questions: [
+                    {id: "Q5A", text: "А. Пришлось сократить количество времени, затрачиваемого на работу или другие дела"},
+                    {id: "Q5B", text: "Б. Выполнили меньше, чем хотели"},
+                    {id: "Q5C", text: "В. Выполняли свою работу или другие дела не так аккуратно, как обычно"}
+                ],
+                options: [
+                    {value: 1, text: "Да"},
+                    {value: 2, text: "Нет"}
+                ]
+            },
+            {
+                domain: "Социальное функционирование",
+                questions: [
+                    {
+                        id: "Q6",
+                        text: "6. Насколько Ваше физическое и эмоциональное состояние в течение последних 4 недель мешало Вам проводить время с семьей, друзьями, соседями или в коллективе?",
+                        options: [
+                            {value: 1, text: "Совсем не мешало"},
+                            {value: 2, text: "Немного"},
+                            {value: 3, text: "Умеренно"},
+                            {value: 4, text: "Сильно"},
+                            {value: 5, text: "Очень сильно"}
+                        ]
+                    },
+                    {
+                        id: "Q10",
+                        text: "10. Как часто за последние 4 недели Ваше физическое или эмоциональное состояние мешало Вам активно общаться с людьми (навещать друзей, родственников и т. п.)?",
+                        options: [
+                            {value: 1, text: "Все время"},
+                            {value: 2, text: "Большую часть времени"},
+                            {value: 3, text: "Иногда"},
+                            {value: 4, text: "Редко"},
+                            {value: 5, text: "Ни разу"}
+                        ]
+                    }
+                ]
+            },
+            {
+                domain: "Болевые ощущения",
+                questions: [
+                    {
+                        id: "Q7",
+                        text: "7. Насколько сильную физическую боль Вы испытывали за последние 4 недели?",
+                        options: [
+                            {value: 1, text: "Совсем не испытывал(а)"},
+                            {value: 2, text: "Очень слабую"},
+                            {value: 3, text: "Слабую"},
+                            {value: 4, text: "Умеренную"},
+                            {value: 5, text: "Сильную"},
+                            {value: 6, text: "Очень сильную"}
+                        ]
+                    },
+                    {
+                        id: "Q8",
+                        text: "8. В какой степени боль в течение последних 4 недель мешала Вам заниматься Вашей нормальной работой (включая работу вне дома или по дому)?",
+                        options: [
+                            {value: 1, text: "Совсем не мешала"},
+                            {value: 2, text: "Немного"},
+                            {value: 3, text: "Умеренно"},
+                            {value: 4, text: "Сильно"},
+                            {value: 5, text: "Очень сильно"}
+                        ]
+                    }
+                ]
+            },
+            {
+                domain: "Психологическое состояние",
+                instruction: "Следующие вопросы касаются того, как Вы себя чувствовали, и каким было Ваше настроение в течение последних 4 недель. Пожалуйста, на каждый вопрос дайте один ответ, который наиболее соответствует Вашим ощущениям.",
+                questions: [
+                    {id: "Q9A", text: "А. Вы чувствовали себя бодрым(ой)?"},
+                    {id: "Q9B", text: "Б. Вы сильно нервничали?"},
+                    {id: "Q9C", text: "В. Вы чувствовали себя таким(ой) подавленным(ой), что ничто не могло Вас взбодрить?"},
+                    {id: "Q9D", text: "Г. Вы чувствовали себя спокойным(ой) и умиротворенным(ой)?"},
+                    {id: "Q9E", text: "Д. Вы чувствовали себя полным(ой) сил и энергии?"},
+                    {id: "Q9F", text: "Е. Вы чувствовали себя упавшим(ой) духом и печальным(ой)?"},
+                    {id: "Q9G", text: "Ж. Вы чувствовали себя измученным(ой)?"},
+                    {id: "Q9H", text: "З. Вы чувствовали себя счастливым(ой)?"},
+                    {id: "Q9I", text: "И. Вы чувствовали себя уставшим(ей)?"}
+                ],
+                options: [
+                    {value: 1, text: "Все время"},
+                    {value: 2, text: "Большую часть времени"},
+                    {value: 3, text: "Часто"},
+                    {value: 4, text: "Иногда"},
+                    {value: 5, text: "Редко"},
+                    {value: 6, text: "Ни разу"}
+                ]
+            },
+            {
+                domain: "Общее здоровье",
+                instruction: "Насколько ВЕРНЫМ или НЕВЕРНЫМ представляются по отношению к Вам каждое из ниже перечисленных утверждений?",
+                questions: [
+                    {id: "Q11A", text: "А. Мне кажется, что я более склонен к болезням, чем другие"},
+                    {id: "Q11B", text: "Б. Мое здоровье не хуже, чем у большинства моих знакомых"},
+                    {id: "Q11C", text: "В. Я ожидаю, что мое здоровье ухудшится"},
+                    {id: "Q11D", text: "Г. У меня отличное здоровье"}
+                ],
+                options: [
+                    {value: 1, text: "Определенно верно"},
+                    {value: 2, text: "В основном верно"},
+                    {value: 3, text: "Не знаю"},
+                    {value: 4, text: "В основном неверно"},
+                    {value: 5, text: "Определенно неверно"}
+                ]
+            }
+        ];
+
+        // НОРМЫ ДЛЯ РОССИЙСКОЙ ПОПУЛЯЦИИ (Исследование "Мираж")
+        const RF_NORMS_MIRAGE = {
+            'PF': {mean: 77.02303, sd: 25.21484, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'RP': {mean: 53.80532, sd: 42.36397, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'BP': {mean: 61.30323, sd: 26.26724, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'GH': {mean: 56.55861, sd: 19.34827, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'VT': {mean: 55.15550, sd: 21.97386, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'SF': {mean: 69.66956, sd: 23.42670, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'RE': {mean: 57.23684, sd: 41.95659, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'},
+            'MH': {mean: 58.81938, sd: 19.96775, reference: 'Новик А.А. Исследование качества жизни в медицине. 2002'}
+        };
+
+        // НОРМЫ ДЛЯ АМЕРИКАНСКОЙ ПОПУЛЯЦИИ (Ware et al., 1994)
+        const US_NORMS_WARE = {
+            'PF': {mean: 84.524, sd: 22.894, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'RP': {mean: 81.199, sd: 33.797, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'BP': {mean: 75.596, sd: 23.919, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'GH': {mean: 72.975, sd: 20.642, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'VT': {mean: 61.487, sd: 20.878, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'SF': {mean: 84.302, sd: 22.919, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'RE': {mean: 87.397, sd: 21.758, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'},
+            'MH': {mean: 74.715, sd: 18.011, reference: 'Ware JE et al. SF-36 Physical and Mental Health Summary Scales: A User\'s Manual. 1994'}
+        };
+
+        // КОЭФФИЦИЕНТЫ ДЛЯ PCS/MCS (Ware et al., 1994)
+        const US_COEFFICIENTS = {
+            PCS: {
+                PF: 0.42402,
+                RP: 0.35119,
+                BP: 0.31754,
+                SF: -0.00753,
+                MH: -0.22069,
+                RE: -0.19206,
+                VT: 0.02877,
+                GH: 0.24954
+            },
+            MCS: {
+                PF: -0.22999,
+                RP: -0.12329,
+                BP: -0.09731,
+                SF: 0.26876,
+                MH: 0.48581,
+                RE: 0.43407,
+                VT: 0.23534,
+                GH: -0.01571
+            }
+        };
+
+        // ТАБЛИЦЫ ПЕРЕКОДИРОВКИ
+        const RECODE_TABLES = {
+            Q7: {1: 6.0, 2: 5.4, 3: 4.2, 4: 3.1, 5: 2.2, 6: 1.0},
+            Q8: function(q7, q8) {
+                if (q7 === 1 && q8 === 1) return 6.0;
+                if (q7 >= 2 && q7 <= 6 && q8 === 1) return 5.0;
+                if (q8 === 2) return 4.0;
+                if (q8 === 3) return 3.0;
+                if (q8 === 4) return 2.0;
+                if (q8 === 5) return 1.0;
+                return 0;
+            },
+            Q6: {1: 5, 2: 4, 3: 3, 4: 2, 5: 1},
+            Q1: {1: 5.0, 2: 4.4, 3: 3.4, 4: 2.0, 5: 1.0},
+            Q11B: {1: 5, 2: 4, 3: 3, 4: 2, 5: 1},
+            Q11D: {1: 5, 2: 4, 3: 3, 4: 2, 5: 1},
+            Q9A: {1: 6, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1},
+            Q9D: {1: 6, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1},
+            Q9C: {1: 6, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1},
+            Q9H: {1: 6, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1}
+        };
+
+        // ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+        let currentPopulation = 'RF';
+        let database = [];
+        let batchData = [];
+        let currentPatientResults = null;
+        let batchProcessedResults = [];
+        let sharedResponses = [];
+
+        // ============== ИНИЦИАЛИЗАЦИЯ ФОРМЫ ==============
+
+        function initForm() {
+            console.log("Инициализация формы SF-36...");
+            
+            const formContainer = document.getElementById('form-container');
+            formContainer.innerHTML = '';
+            
+            // Создаем форму с последовательным расположением вопросов
+            SF36_QUESTIONS_FULL.forEach((domain, domainIndex) => {
+                // Добавляем заголовок домена
+                const domainTitle = document.createElement('div');
+                domainTitle.className = 'domain-title';
+                domainTitle.textContent = `${domainIndex + 1}. ${domain.domain}`;
+                formContainer.appendChild(domainTitle);
+                
+                // Добавляем инструкцию если есть
+                if (domain.instruction) {
+                    const instruction = document.createElement('div');
+                    instruction.className = 'form-instruction';
+                    instruction.style.marginBottom = '15px';
+                    instruction.innerHTML = `<p><strong>Инструкция:</strong> ${domain.instruction}</p>`;
+                    formContainer.appendChild(instruction);
+                }
+                
+                // Для физических нагрузок создаем таблицу
+                if (domain.domain === "Физические нагрузки") {
+                    const table = document.createElement('table');
+                    table.className = 'question-table';
+                    
+                    const thead = document.createElement('thead');
+                    const headerRow = document.createElement('tr');
+                    
+                    const thQuestion = document.createElement('th');
+                    thQuestion.textContent = 'Вопрос';
+                    thQuestion.style.width = '60%';
+                    headerRow.appendChild(thQuestion);
+                    
+                    domain.options.forEach(option => {
+                        const th = document.createElement('th');
+                        th.textContent = option.text;
+                        th.style.width = `${40/domain.options.length}%`;
+                        headerRow.appendChild(th);
+                    });
+                    
+                    thead.appendChild(headerRow);
+                    table.appendChild(thead);
+                    
+                    const tbody = document.createElement('tbody');
+                    
+                    domain.questions.forEach(question => {
+                        const row = document.createElement('tr');
+                        
+                        const tdQuestion = document.createElement('td');
+                        tdQuestion.textContent = question.text;
+                        tdQuestion.style.textAlign = 'left';
+                        row.appendChild(tdQuestion);
+                        
+                        domain.options.forEach(option => {
+                            const td = document.createElement('td');
+                            
+                            const label = document.createElement('label');
+                            label.className = 'option-label';
+                            label.id = `${question.id}-${option.value}`;
+                            label.title = option.text;
+                            
+                            const radio = document.createElement('input');
+                            radio.type = 'radio';
+                            radio.name = question.id;
+                            radio.value = option.value;
+                            radio.onclick = function() {
+                                selectOption(this);
+                            };
+                            
+                            label.appendChild(radio);
+                            label.appendChild(document.createTextNode(option.text));
+                            
+                            td.appendChild(label);
+                            row.appendChild(td);
+                        });
+                        
+                        tbody.appendChild(row);
+                    });
+                    
+                    table.appendChild(tbody);
+                    formContainer.appendChild(table);
+                } else {
+                    // Для остальных вопросов создаем обычные группы
+                    domain.questions.forEach(question => {
+                        const questionDiv = document.createElement('div');
+                        questionDiv.className = 'question-group';
+                        
+                        const questionText = document.createElement('h3');
+                        questionText.textContent = typeof question === 'object' ? question.text : question;
+                        questionDiv.appendChild(questionText);
+                        
+                        const optionsDiv = document.createElement('div');
+                        optionsDiv.className = 'options';
+                        optionsDiv.style.display = 'grid';
+                        optionsDiv.style.gridTemplateColumns = 'repeat(auto-fit, minmax(150px, 1fr))';
+                        optionsDiv.style.gap = '10px';
+                        
+                        const options = domain.options || question.options;
+                        
+                        options.forEach(option => {
+                            const label = document.createElement('label');
+                            label.className = 'option-label';
+                            const qId = typeof question === 'object' ? question.id : question;
+                            label.id = `${qId}-${option.value}`;
+                            label.title = option.text;
+                            
+                            const radio = document.createElement('input');
+                            radio.type = 'radio';
+                            radio.name = qId;
+                            radio.value = option.value;
+                            radio.onclick = function() {
+                                selectOption(this);
+                            };
+                            
+                            label.appendChild(radio);
+                            label.appendChild(document.createTextNode(option.text));
+                            
+                            optionsDiv.appendChild(label);
+                        });
+                        
+                        questionDiv.appendChild(optionsDiv);
+                        formContainer.appendChild(questionDiv);
+                    });
+                }
+            });
+            
+            // Устанавливаем сегодняшнюю дату
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('survey-date').value = today;
+            
+            // Загружаем базу данных
+            loadDatabase();
+            
+            // Обновляем прогресс
+            updateProgress();
+            
+            // Генерируем ссылку для отправки
+            generateSurveyLink();
+            
+            console.log("Инициализация завершена");
+        }
+
+        // ============== ОСНОВНЫЕ ФУНКЦИИ ==============
+
+        function selectOption(radio) {
+            const allLabels = document.querySelectorAll(`label[id^="${radio.name}-"]`);
+            allLabels.forEach(l => l.classList.remove('selected'));
+            
+            const label = radio.parentElement;
+            label.classList.add('selected');
+            
+            updateProgress();
+        }
+
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('onclick').includes(tabId));
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === `${tabId}-tab`);
+            });
+            
+            if (tabId === 'database') loadDatabase();
+            if (tabId === 'share') updateSharedStatus();
+        }
+
+        function setPopulation(pop) {
+            currentPopulation = pop;
+            document.querySelectorAll('.pop-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.includes(pop === 'RF' ? 'Российская' : 'Американская'));
+            });
+        }
+
+        function updateProgress() {
+            let totalQuestions = 0;
+            SF36_QUESTIONS_FULL.forEach(domain => {
+                totalQuestions += domain.questions.length;
+            });
+            
+            const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+            const percentage = Math.round((answered / totalQuestions) * 100);
+            
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            document.getElementById('progress-text').textContent = `Заполнено: ${percentage}% (${answered}/${totalQuestions} вопросов)`;
+        }
+
+        // ============== ФУНКЦИИ РАСЧЕТА SF-36 ==============
+
+        function calculateDomainScoresFull(answers) {
+            const scores = {};
+            
+            // 1. Физическое функционирование (PF) - вопросы 3A-3J
+            const pfQuestions = ['Q3A', 'Q3B', 'Q3C', 'Q3D', 'Q3E', 'Q3F', 'Q3G', 'Q3H', 'Q3I', 'Q3J'];
+            let pfSum = 0;
+            pfQuestions.forEach(q => {
+                if (answers[q]) pfSum += parseInt(answers[q]);
+            });
+            scores.PF = ((pfSum - 10) / 20) * 100;
+            
+            // 2. Ролевое функционирование физическое (RP) - вопросы 4A-4D
+            const rpQuestions = ['Q4A', 'Q4B', 'Q4C', 'Q4D'];
+            let rpSum = 0;
+            rpQuestions.forEach(q => {
+                if (answers[q]) rpSum += (answers[q] === 1 ? 1 : 0);
+            });
+            scores.RP = ((rpSum - 4) / 4) * 100;
+            
+            // 3. Болевые ощущения (BP) - вопросы 7, 8
+            if (answers.Q7 && answers.Q8) {
+                const q7Recoded = RECODE_TABLES.Q7[answers.Q7] || 0;
+                const q8Recoded = RECODE_TABLES.Q8(answers.Q7, answers.Q8);
+                scores.BP = (((q7Recoded + q8Recoded) - 2) / 10) * 100;
+            }
+            
+            // 4. Общее здоровье (GH) - вопросы 1, 11A-11D
+            if (answers.Q1 && answers.Q11A && answers.Q11B && answers.Q11C && answers.Q11D) {
+                const q1Recoded = RECODE_TABLES.Q1[answers.Q1] || 0;
+                const q11A = parseInt(answers.Q11A);
+                const q11BRecoded = RECODE_TABLES.Q11B[answers.Q11B] || 0;
+                const q11C = parseInt(answers.Q11C);
+                const q11DRecoded = RECODE_TABLES.Q11D[answers.Q11D] || 0;
+                const ghSum = q1Recoded + q11A + q11BRecoded + q11C + q11DRecoded;
+                scores.GH = ((ghSum - 5) / 20) * 100;
+            }
+            
+            // 5. Жизненная активность (VT) - вопросы 9A, 9D, 9G, 9I
+            if (answers.Q9A && answers.Q9D && answers.Q9G && answers.Q9I) {
+                const q9ARecoded = RECODE_TABLES.Q9A[answers.Q9A] || 0;
+                const q9DRecoded = RECODE_TABLES.Q9D[answers.Q9D] || 0;
+                const q9G = parseInt(answers.Q9G);
+                const q9I = parseInt(answers.Q9I);
+                const vtSum = q9ARecoded + q9DRecoded + q9G + q9I;
+                scores.VT = ((vtSum - 4) / 20) * 100;
+            }
+            
+            // 6. Социальное функционирование (SF) - вопросы 6, 10
+            if (answers.Q6 && answers.Q10) {
+                const q6Recoded = RECODE_TABLES.Q6[answers.Q6] || 0;
+                const q10 = parseInt(answers.Q10);
+                const sfSum = q6Recoded + q10;
+                scores.SF = ((sfSum - 2) / 8) * 100;
+            }
+            
+            // 7. Ролевое функционирование эмоциональное (RE) - вопросы 5A-5C
+            const reQuestions = ['Q5A', 'Q5B', 'Q5C'];
+            let reSum = 0;
+            reQuestions.forEach(q => {
+                if (answers[q]) reSum += (answers[q] === 1 ? 1 : 0);
+            });
+            scores.RE = ((reSum - 3) / 3) * 100;
+            
+            // 8. Психическое здоровье (MH) - вопросы 9B, 9C, 9E, 9F, 9H
+            if (answers.Q9B && answers.Q9C && answers.Q9E && answers.Q9F && answers.Q9H) {
+                const q9B = parseInt(answers.Q9B);
+                const q9CRecoded = RECODE_TABLES.Q9C[answers.Q9C] || 0;
+                const q9E = parseInt(answers.Q9E);
+                const q9F = parseInt(answers.Q9F);
+                const q9HRecoded = RECODE_TABLES.Q9H[answers.Q9H] || 0;
+                const mhSum = q9B + q9CRecoded + q9E + q9F + q9HRecoded;
+                scores.MH = ((mhSum - 5) / 25) * 100;
+            }
+            
+            return scores;
+        }
+
+        function calculateStandardizedScoresFull(scores, population = currentPopulation) {
+            const norms = population === 'RF' ? RF_NORMS_MIRAGE : US_NORMS_WARE;
+            const standardized = {};
+            
+            Object.keys(scores).forEach(domain => {
+                if (norms[domain]) {
+                    const z = (scores[domain] - norms[domain].mean) / norms[domain].sd;
+                    const t = 50 + (z * 10);
+                    standardized[domain] = {
+                        raw: scores[domain],
+                        z: z,
+                        t: Math.max(20, Math.min(80, t)),
+                        norm_mean: norms[domain].mean,
+                        norm_sd: norms[domain].sd,
+                        norm_reference: norms[domain].reference
+                    };
+                }
+            });
+            
+            return standardized;
+        }
+
+        function calculateSummaryComponentsFull(standardized) {
+            let pcsSum = 0, mcsSum = 0;
+            
+            const pcsCoeff = US_COEFFICIENTS.PCS;
+            const mcsCoeff = US_COEFFICIENTS.MCS;
+            
+            if (standardized.PF) pcsSum += standardized.PF.z * pcsCoeff.PF;
+            if (standardized.RP) pcsSum += standardized.RP.z * pcsCoeff.RP;
+            if (standardized.BP) pcsSum += standardized.BP.z * pcsCoeff.BP;
+            if (standardized.SF) pcsSum += standardized.SF.z * pcsCoeff.SF;
+            if (standardized.MH) pcsSum += standardized.MH.z * pcsCoeff.MH;
+            if (standardized.RE) pcsSum += standardized.RE.z * pcsCoeff.RE;
+            if (standardized.VT) pcsSum += standardized.VT.z * pcsCoeff.VT;
+            if (standardized.GH) pcsSum += standardized.GH.z * pcsCoeff.GH;
+            
+            if (standardized.PF) mcsSum += standardized.PF.z * mcsCoeff.PF;
+            if (standardized.RP) mcsSum += standardized.RP.z * mcsCoeff.RP;
+            if (standardized.BP) mcsSum += standardized.BP.z * mcsCoeff.BP;
+            if (standardized.SF) mcsSum += standardized.SF.z * mcsCoeff.SF;
+            if (standardized.MH) mcsSum += standardized.MH.z * mcsCoeff.MH;
+            if (standardized.RE) mcsSum += standardized.RE.z * mcsCoeff.RE;
+            if (standardized.VT) mcsSum += standardized.VT.z * mcsCoeff.VT;
+            if (standardized.GH) mcsSum += standardized.GH.z * mcsCoeff.GH;
+            
+            return {
+                PCS: (pcsSum * 10) + 50,
+                MCS: (mcsSum * 10) + 50
+            };
+        }
+
+        // ============== ФУНКЦИИ ДЛЯ ПАЦИЕНТА ==============
+
+        function calculateSF36() {
+            if (!validatePatientInfo()) return;
+            
+            const answers = collectAnswers();
+            let totalQuestions = 0;
+            SF36_QUESTIONS_FULL.forEach(domain => {
+                totalQuestions += domain.questions.length;
+            });
+            
+            if (Object.keys(answers).length < totalQuestions) {
+                alert('Пожалуйста, ответьте на все вопросы опросника!');
+                return;
+            }
+            
+            const domainScores = calculateDomainScoresFull(answers);
+            const standardized = calculateStandardizedScoresFull(domainScores);
+            const summary = calculateSummaryComponentsFull(standardized);
+            
+            currentPatientResults = {
+                patientInfo: {
+                    date: document.getElementById('survey-date').value,
+                    gender: document.getElementById('gender').value,
+                    age: parseInt(document.getElementById('age').value),
+                    disease: document.getElementById('disease').value,
+                    status: document.querySelector('input[name="disease-status"]:checked').value,
+                    population: currentPopulation
+                },
+                answers: answers,
+                domainScores: domainScores,
+                standardized: standardized,
+                summary: summary,
+                timestamp: new Date().toISOString()
+            };
+            
+            displayResults(standardized, summary);
+            addToDatabase(currentPatientResults);
+        }
+
+        function collectAnswers() {
+            const answers = {};
+            document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+                answers[radio.name] = parseInt(radio.value);
+            });
+            return answers;
+        }
+
+        function validatePatientInfo() {
+            const required = ['survey-date', 'gender', 'age', 'disease'];
+            for (const field of required) {
+                if (!document.getElementById(field).value) {
+                    alert('Пожалуйста, заполните все поля информации о пациенте!');
+                    return false;
+                }
+            }
+            
+            if (!document.querySelector('input[name="disease-status"]:checked')) {
+                alert('Пожалуйста, выберите статус заболевания!');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function displayResults(standardized, summary) {
+            document.getElementById('results-placeholder').style.display = 'none';
+            document.getElementById('results-content').style.display = 'block';
+            
+            document.getElementById('pcs-score').textContent = summary.PCS.toFixed(1);
+            document.getElementById('mcs-score').textContent = summary.MCS.toFixed(1);
+            
+            const patient = currentPatientResults.patientInfo;
+            document.getElementById('patient-summary').innerHTML = `
+                <h4 style="margin-bottom: 10px; color: #2c3e50;">Информация о пациенте:</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                    <div><strong>Дата:</strong> ${new Date(patient.date).toLocaleDateString('ru-RU')}</div>
+                    <div><strong>Пол:</strong> ${patient.gender === 'male' ? 'Мужской' : 'Женский'}</div>
+                    <div><strong>Возраст:</strong> ${patient.age} лет</div>
+                    <div><strong>Заболевание:</strong> ${patient.disease}</div>
+                    <div><strong>Статус:</strong> ${patient.status === 'remission' ? 'Ремиссия/Неактивное' : 'Активное/Рецидив'}</div>
+                </div>
+            `;
+            document.getElementById('patient-summary').style.display = 'block';
+            
+            const domainResults = document.getElementById('domain-results');
+            domainResults.innerHTML = '';
+            
+            const domainNames = {
+                'PF': 'Физическое функционирование',
+                'RP': 'Ролевое функционирование (физич.)',
+                'BP': 'Болевые ощущения',
+                'GH': 'Общее здоровье',
+                'VT': 'Жизненная активность',
+                'SF': 'Социальное функционирование',
+                'RE': 'Ролевое функционирование (эмоц.)',
+                'MH': 'Психическое здоровье'
+            };
+            
+            Object.keys(domainNames).forEach(domain => {
+                if (standardized[domain]) {
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = 'domain-result';
+                    
+                    resultDiv.innerHTML = `
+                        <div class="domain-name">
+                            <span>${domainNames[domain]}</span>
+                            <span style="font-weight: normal; font-size: 0.95em;">
+                                T=${standardized[domain].t.toFixed(1)} (Сырой балл: ${standardized[domain].raw.toFixed(1)})
+                            </span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${Math.max(0, Math.min(100, (standardized[domain].t - 20) / 60 * 100))}%"></div>
+                        </div>
+                    `;
+                    
+                    domainResults.appendChild(resultDiv);
+                }
+            });
+        }
+
+        // ============== ФУНКЦИИ БАЗЫ ДАННЫХ ==============
+
+        function addToDatabase(patientData) {
+            const id = 'PAT' + Date.now().toString().slice(-6);
+            
+            const dbRecord = {
+                id: id,
+                ...patientData.patientInfo,
+                summary: patientData.summary,
+                standardized: patientData.standardized,
+                timestamp: patientData.timestamp
+            };
+            
+            database.push(dbRecord);
+            localStorage.setItem('sf36_database', JSON.stringify(database));
+            updateDatabaseTable();
+            updateDatabaseStats();
+            alert(`Данные пациента ${id} сохранены в базу!`);
+        }
+
+        function loadDatabase() {
+            try {
+                const savedData = localStorage.getItem('sf36_database');
+                database = savedData ? JSON.parse(savedData) : [];
+                updateDatabaseTable();
+                updateDatabaseStats();
+            } catch (error) {
+                console.error('Ошибка загрузки базы данных:', error);
+                database = [];
+            }
+        }
+
+        function updateDatabaseTable() {
+            const tbody = document.getElementById('database-body');
+            tbody.innerHTML = '';
+            
+            database.forEach(record => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${new Date(record.date).toLocaleDateString('ru-RU')}</td>
+                    <td>${record.gender === 'male' ? 'М' : 'Ж'}</td>
+                    <td>${record.age}</td>
+                    <td>${record.disease}</td>
+                    <td>${record.status === 'remission' ? 'Ремиссия' : 'Активное'}</td>
+                    <td>${record.population === 'RF' ? 'РФ' : 'США'}</td>
+                    <td>${record.summary.PCS.toFixed(1)}</td>
+                    <td>${record.summary.MCS.toFixed(1)}</td>
+                    <td>${record.standardized.PF ? record.standardized.PF.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.RP ? record.standardized.RP.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.BP ? record.standardized.BP.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.GH ? record.standardized.GH.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.VT ? record.standardized.VT.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.SF ? record.standardized.SF.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.RE ? record.standardized.RE.t.toFixed(1) : ''}</td>
+                    <td>${record.standardized.MH ? record.standardized.MH.t.toFixed(1) : ''}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateDatabaseStats() {
+            const total = database.length;
+            const males = database.filter(p => p.gender === 'male').length;
+            const females = database.filter(p => p.gender === 'female').length;
+            const avgAge = total > 0 ? Math.round(database.reduce((sum, p) => sum + p.age, 0) / total) : 0;
+            
+            document.getElementById('total-patients').textContent = total;
+            document.getElementById('male-count').textContent = males;
+            document.getElementById('female-count').textContent = females;
+            document.getElementById('avg-age').textContent = avgAge;
+        }
+
+        // ============== ФУНКЦИИ ДЛЯ ВЫБОРКИ ==============
+
+        function handleFileImport(files) {
+            if (!files.length) return;
+            
+            const file = files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    if (jsonData.length === 0) {
+                        alert('Файл пуст или содержит только заголовки');
+                        return;
+                    }
+                    
+                    batchData = jsonData.map((row, index) => {
+                        const record = {ID: `IMPORT${index + 1}`};
+                        
+                        // Обрабатываем все возможные поля
+                        Object.keys(row).forEach(key => {
+                            const value = row[key];
+                            if (value !== null && value !== undefined && value !== '') {
+                                // Преобразуем числовые поля
+                                if (key.startsWith('Q') || key === 'Age') {
+                                    record[key] = isNaN(value) ? value : Number(value);
+                                } else {
+                                    record[key] = value;
+                                }
+                            }
+                        });
+                        
+                        // Заполняем обязательные поля если их нет
+                        if (!record.Date) record.Date = new Date().toISOString().slice(0, 10);
+                        if (!record.Gender) record.Gender = 'unknown';
+                        if (!record.Age) record.Age = 0;
+                        if (!record.Disease) record.Disease = 'Не указано';
+                        if (!record.Status) record.Status = 'unknown';
+                        
+                        return record;
+                    });
+                    
+                    // Показываем превью
+                    showFilePreview(batchData.slice(0, 5));
+                    
+                    document.getElementById('process-btn').disabled = false;
+                    alert(`Успешно загружено ${batchData.length} записей из файла ${file.name}`);
+                    
+                } catch (error) {
+                    console.error('Ошибка чтения файла:', error);
+                    alert('Ошибка при чтении файла. Пожалуйста, убедитесь что файл в правильном формате.');
+                }
+            };
+            
+            if (file.name.endsWith('.csv')) {
+                // Для CSV файлов
+                const textReader = new FileReader();
+                textReader.onload = function(e) {
+                    try {
+                        const content = e.target.result;
+                        const lines = content.split('\n');
+                        const headers = lines[0].split(',').map(h => h.trim());
+                        
+                        batchData = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            if (lines[i].trim() === '') continue;
+                            
+                            const values = lines[i].split(',').map(v => v.trim());
+                            const record = {};
+                            
+                            headers.forEach((header, index) => {
+                                if (values[index] !== undefined && values[index] !== '') {
+                                    record[header] = values[index];
+                                }
+                            });
+                            
+                            if (Object.keys(record).length > 0) {
+                                batchData.push(record);
+                            }
+                        }
+                        
+                        showFilePreview(batchData.slice(0, 5));
+                        document.getElementById('process-btn').disabled = false;
+                        alert(`Успешно загружено ${batchData.length} записей из CSV файла`);
+                    } catch (error) {
+                        alert('Ошибка при чтении CSV файла: ' + error.message);
+                    }
+                };
+                textReader.readAsText(file, 'UTF-8');
+            } else {
+                // Для Excel файлов
+                reader.readAsArrayBuffer(file);
+            }
+        }
+
+        function showFilePreview(data) {
+            if (data.length === 0) return;
+            
+            const previewDiv = document.getElementById('file-preview');
+            const previewTable = document.getElementById('preview-table');
+            
+            previewDiv.style.display = 'block';
+            
+            // Получаем все заголовки из данных
+            const headers = new Set();
+            data.forEach(row => {
+                Object.keys(row).forEach(key => headers.add(key));
+            });
+            
+            const headerArray = Array.from(headers);
+            
+            // Создаем заголовок таблицы
+            let html = '<thead><tr>';
+            headerArray.slice(0, 10).forEach(header => { // Показываем первые 10 колонок
+                html += `<th>${header}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            // Создаем строки данных
+            data.forEach(row => {
+                html += '<tr>';
+                headerArray.slice(0, 10).forEach(header => {
+                    const value = row[header];
+                    html += `<td>${value !== undefined ? value : ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody>';
+            previewTable.innerHTML = html;
+        }
+
+        function processBatchData() {
+            if (batchData.length === 0) {
+                alert('Нет данных для обработки');
+                return;
+            }
+            
+            batchProcessedResults = [];
+            
+            batchData.forEach((record, index) => {
+                try {
+                    const answers = {};
+                    
+                    // Собираем ответы из всех полей Q
+                    Object.keys(record).forEach(key => {
+                        if (key.startsWith('Q')) {
+                            const value = record[key];
+                            if (value !== null && value !== undefined && value !== '') {
+                                answers[key] = parseInt(value) || value;
+                            }
+                        }
+                    });
+                    
+                    // Проверяем минимальное количество ответов
+                    if (Object.keys(answers).length < 20) {
+                        console.warn(`Запись ${index} содержит только ${Object.keys(answers).length} ответов`);
+                        return;
+                    }
+                    
+                    // Рассчитываем показатели
+                    const domainScores = calculateDomainScoresFull(answers);
+                    const standardized = calculateStandardizedScoresFull(domainScores);
+                    const summary = calculateSummaryComponentsFull(standardized);
+                    
+                    batchProcessedResults.push({
+                        id: record.ID || `BATCH${index + 1}`,
+                        date: record.Date || new Date().toISOString().slice(0, 10),
+                        gender: record.Gender || 'unknown',
+                        age: parseInt(record.Age) || 0,
+                        disease: record.Disease || 'Не указано',
+                        status: record.Status || 'unknown',
+                        population: currentPopulation,
+                        answers: answers,
+                        domainScores: domainScores,
+                        standardized: standardized,
+                        summary: summary
+                    });
+                    
+                } catch (error) {
+                    console.error(`Ошибка обработки записи ${index}:`, error);
+                }
+            });
+            
+            showBatchResults();
+        }
+
+        function showBatchResults() {
+            if (batchProcessedResults.length === 0) {
+                alert('Не удалось обработать данные');
+                return;
+            }
+            
+            document.getElementById('batch-results').style.display = 'block';
+            document.getElementById('detailed-stats').style.display = 'block';
+            document.getElementById('batch-summary').style.display = 'none';
+            
+            const total = batchProcessedResults.length;
+            const avgPCS = batchProcessedResults.reduce((sum, r) => sum + r.summary.PCS, 0) / total;
+            const avgMCS = batchProcessedResults.reduce((sum, r) => sum + r.summary.MCS, 0) / total;
+            const avgAge = batchProcessedResults.reduce((sum, r) => sum + r.age, 0) / total;
+            
+            document.getElementById('batch-stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Обработано записей</div>
+                    <div class="stat-value">${total}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний PCS</div>
+                    <div class="stat-value">${avgPCS.toFixed(1)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний MCS</div>
+                    <div class="stat-value">${avgMCS.toFixed(1)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний возраст</div>
+                    <div class="stat-value">${avgAge.toFixed(1)}</div>
+                </div>
+            `;
+            
+            // Обновляем таблицу
+            const table = document.getElementById('batch-table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Дата</th>
+                        <th>Пол</th>
+                        <th>Возраст</th>
+                        <th>Заболевание</th>
+                        <th>Статус</th>
+                        <th>PCS</th>
+                        <th>MCS</th>
+                        <th>PF</th>
+                        <th>RP</th>
+                        <th>BP</th>
+                        <th>GH</th>
+                        <th>VT</th>
+                        <th>SF</th>
+                        <th>RE</th>
+                        <th>MH</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${batchProcessedResults.map(r => `
+                        <tr>
+                            <td>${r.id}</td>
+                            <td>${r.date}</td>
+                            <td>${r.gender === 'male' ? 'М' : r.gender === 'female' ? 'Ж' : '?'}</td>
+                            <td>${r.age}</td>
+                            <td>${r.disease}</td>
+                            <td>${r.status === 'remission' ? 'Ремиссия' : r.status === 'active' ? 'Активное' : '?'}</td>
+                            <td>${r.summary.PCS.toFixed(1)}</td>
+                            <td>${r.summary.MCS.toFixed(1)}</td>
+                            <td>${r.standardized.PF ? r.standardized.PF.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.RP ? r.standardized.RP.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.BP ? r.standardized.BP.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.GH ? r.standardized.GH.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.VT ? r.standardized.VT.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.SF ? r.standardized.SF.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.RE ? r.standardized.RE.t.toFixed(1) : ''}</td>
+                            <td>${r.standardized.MH ? r.standardized.MH.t.toFixed(1) : ''}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+        }
+
+        function downloadTemplate() {
+            // Создаем шаблон Excel
+            const headers = [
+                'ID', 'Date', 'Gender', 'Age', 'Disease', 'Status',
+                'Q1', 'Q2', 
+                'Q3A', 'Q3B', 'Q3C', 'Q3D', 'Q3E', 'Q3F', 'Q3G', 'Q3H', 'Q3I', 'Q3J',
+                'Q4A', 'Q4B', 'Q4C', 'Q4D',
+                'Q5A', 'Q5B', 'Q5C',
+                'Q6', 'Q7', 'Q8',
+                'Q9A', 'Q9B', 'Q9C', 'Q9D', 'Q9E', 'Q9F', 'Q9G', 'Q9H', 'Q9I',
+                'Q10',
+                'Q11A', 'Q11B', 'Q11C', 'Q11D'
+            ];
+            
+            const exampleData = [
+                'PAT001', '2024-01-15', 'male', '45', 'Артериальная гипертензия', 'remission',
+                '3', '3', 
+                '2', '2', '1', '1', '1', '2', '2', '3', '3', '3',
+                '2', '2', '2', '2',
+                '2', '2', '2',
+                '2', '2', '2',
+                '4', '4', '5', '4', '4', '5', '4', '4', '4',
+                '3',
+                '2', '3', '4', '3'
+            ];
+            
+            const worksheet = XLSX.utils.aoa_to_sheet([headers, exampleData]);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Шаблон SF-36");
+            
+            XLSX.writeFile(workbook, "sf36_template.xlsx");
+        }
+
+        // ============== ФУНКЦИИ ДЛЯ ОТПРАВКИ ФОРМЫ ==============
+
+        function generateSurveyLink() {
+            // Генерируем уникальный ID для этой сессии
+            const sessionId = 'SF36_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+            
+            // Создаем ссылку на отдельную страницу с опросником
+            const currentUrl = window.location.href.split('#')[0];
+            const surveyUrl = currentUrl + '?mode=patient&session=' + sessionId;
+            
+            document.getElementById('survey-link').value = surveyUrl;
+            
+            // Сохраняем sessionId в localStorage
+            localStorage.setItem('sf36_session_id', sessionId);
+        }
+
+        function copySurveyLink() {
+            const linkInput = document.getElementById('survey-link');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999);
+            
+            try {
+                navigator.clipboard.writeText(linkInput.value);
+                alert('Ссылка скопирована в буфер обмена!');
+            } catch (err) {
+                // Fallback для старых браузеров
+                document.execCommand('copy');
+                alert('Ссылка скопирована!');
+            }
+        }
+
+        function updateSharedStatus() {
+            // Загружаем ответы от пациентов
+            try {
+                const saved = localStorage.getItem('sf36_shared_responses');
+                sharedResponses = saved ? JSON.parse(saved) : [];
+                
+                document.getElementById('shared-count').textContent = sharedResponses.length;
+                document.getElementById('shared-status').textContent = 
+                    sharedResponses.length > 0 ? `Получено ${sharedResponses.length} ответов` : 'Ожидание данных...';
+            } catch (error) {
+                console.error('Ошибка загрузки общих ответов:', error);
+            }
+        }
+
+        function checkNewResponses() {
+            updateSharedStatus();
+            
+            if (sharedResponses.length === 0) {
+                alert('Нет новых ответов от пациентов');
+            } else {
+                alert(`Получено ${sharedResponses.length} ответов от пациентов. Для импорта перейдите во вкладку "База данных" и нажмите "Импорт общих данных".`);
+            }
+        }
+
+        function importFromShared() {
+            if (sharedResponses.length === 0) {
+                alert('Нет данных для импорта');
+                return;
+            }
+            
+            if (confirm(`Импортировать ${sharedResponses.length} ответов в базу данных?`)) {
+                sharedResponses.forEach(response => {
+                    try {
+                        // Создаем запись пациента
+                        const patientData = {
+                            patientInfo: {
+                                date: response.timestamp ? new Date(response.timestamp).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
+                                gender: response.gender || 'unknown',
+                                age: response.age || 0,
+                                disease: response.disease || 'Не указано',
+                                status: response.status || 'unknown',
+                                population: 'RF'
+                            },
+                            answers: response.answers || {},
+                            timestamp: response.timestamp || new Date().toISOString()
+                        };
+                        
+                        // Рассчитываем показатели
+                        if (Object.keys(patientData.answers).length >= 20) {
+                            const domainScores = calculateDomainScoresFull(patientData.answers);
+                            const standardized = calculateStandardizedScoresFull(domainScores);
+                            const summary = calculateSummaryComponentsFull(standardized);
+                            
+                            patientData.domainScores = domainScores;
+                            patientData.standardized = standardized;
+                            patientData.summary = summary;
+                            
+                            // Добавляем в базу
+                            const id = 'SHARED' + Date.now().toString().slice(-6);
+                            const dbRecord = {
+                                id: id,
+                                ...patientData.patientInfo,
+                                summary: summary,
+                                standardized: standardized,
+                                timestamp: patientData.timestamp
+                            };
+                            
+                            database.push(dbRecord);
+                        }
+                    } catch (error) {
+                        console.error('Ошибка импорта ответа:', error);
+                    }
+                });
+                
+                // Сохраняем базу
+                localStorage.setItem('sf36_database', JSON.stringify(database));
+                
+                // Очищаем общие ответы
+                localStorage.removeItem('sf36_shared_responses');
+                sharedResponses = [];
+                
+                updateDatabaseTable();
+                updateDatabaseStats();
+                updateSharedStatus();
+                
+                alert(`Успешно импортировано ${sharedResponses.length} ответов в базу данных!`);
+            }
+        }
+
+        // ============== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==============
+
+        function clearForm() {
+            if (confirm('Вы уверены, что хотите очистить все данные? Это действие нельзя отменить.')) {
+                document.getElementById('survey-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('gender').value = '';
+                document.getElementById('age').value = '';
+                document.getElementById('disease').value = '';
+                document.querySelectorAll('input[name="disease-status"]').forEach(radio => radio.checked = false);
+                
+                document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                    radio.checked = false;
+                    const label = document.getElementById(`${radio.name}-${radio.value}`);
+                    if (label) label.classList.remove('selected');
+                });
+                
+                document.getElementById('results-placeholder').style.display = 'block';
+                document.getElementById('results-content').style.display = 'none';
+                document.getElementById('patient-summary').style.display = 'none';
+                
+                updateProgress();
+                currentPatientResults = null;
+            }
+        }
+
+        function clearBatchData() {
+            if (confirm('Очистить загруженные данные?')) {
+                batchData = [];
+                batchProcessedResults = [];
+                document.getElementById('batch-results').style.display = 'none';
+                document.getElementById('detailed-stats').style.display = 'none';
+                document.getElementById('batch-summary').style.display = 'block';
+                document.getElementById('process-btn').disabled = true;
+                document.getElementById('excel-file').value = '';
+                document.getElementById('file-preview').style.display = 'none';
+            }
+        }
+
+        function clearDatabase() {
+            if (confirm('Вы уверены, что хотите полностью очистить базу данных? Это действие нельзя отменить.')) {
+                database = [];
+                localStorage.removeItem('sf36_database');
+                updateDatabaseTable();
+                updateDatabaseStats();
+                alert('База данных очищена!');
+            }
+        }
+
+        // ============== ИНИЦИАЛИЗАЦИЯ ==============
+
+        window.onload = function() {
+            console.log("Загрузка системы SF-36...");
+            
+            // Проверяем режим работы (пациент или исследователь)
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('mode');
+            
+            if (mode === 'patient') {
+                // Режим пациента - показываем упрощенную форму
+                showPatientMode();
+            } else {
+                // Режим исследователя - стандартный интерфейс
+                initForm();
+            }
+        };
+
+        function showPatientMode() {
+            // Упрощенная форма для пациентов
+            document.body.innerHTML = `
+                <div class="container" style="max-width: 800px;">
+                    <div class="header">
+                        <h1>📋 Опросник качества жизни SF-36</h1>
+                        <p>Пожалуйста, ответьте на все вопросы</p>
+                    </div>
+                    
+                    <div style="padding: 20px;">
+                        <div id="patient-form"></div>
+                        <button class="btn btn-success" onclick="submitPatientForm()" style="width: 100%; margin-top: 20px;">
+                            📤 Отправить ответы
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Загружаем упрощенную форму
+            loadPatientForm();
+        }
+
+        function loadPatientForm() {
+            const formContainer = document.getElementById('patient-form');
+            formContainer.innerHTML = '';
+            
+            SF36_QUESTIONS_FULL.forEach((domain, domainIndex) => {
+                const domainDiv = document.createElement('div');
+                domainDiv.style.marginBottom = '30px';
+                
+                const domainTitle = document.createElement('h3');
+                domainTitle.textContent = `${domainIndex + 1}. ${domain.domain}`;
+                domainTitle.style.color = '#2c3e50';
+                domainTitle.style.marginBottom = '10px';
+                domainDiv.appendChild(domainTitle);
+                
+                if (domain.instruction) {
+                    const instruction = document.createElement('p');
+                    instruction.textContent = domain.instruction;
+                    instruction.style.color = '#666';
+                    instruction.style.marginBottom = '15px';
+                    instruction.style.fontSize = '0.95em';
+                    domainDiv.appendChild(instruction);
+                }
+                
+                domain.questions.forEach((question, qIndex) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.style.marginBottom = '15px';
+                    questionDiv.style.padding = '15px';
+                    questionDiv.style.backgroundColor = '#f8f9fa';
+                    questionDiv.style.borderRadius = '8px';
+                    
+                    const questionText = document.createElement('p');
+                    questionText.textContent = typeof question === 'object' ? question.text : question;
+                    questionText.style.fontWeight = '600';
+                    questionText.style.marginBottom = '10px';
+                    questionDiv.appendChild(questionText);
+                    
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.style.display = 'grid';
+                    optionsDiv.style.gridTemplateColumns = 'repeat(auto-fit, minmax(150px, 1fr))';
+                    optionsDiv.style.gap = '8px';
+                    
+                    const options = domain.options || question.options;
+                    
+                    options.forEach(option => {
+                        const label = document.createElement('label');
+                        label.style.display = 'flex';
+                        label.style.alignItems = 'center';
+                        label.style.padding = '8px';
+                        label.style.backgroundColor = 'white';
+                        label.style.borderRadius = '5px';
+                        label.style.cursor = 'pointer';
+                        label.style.border = '1px solid #ddd';
+                        
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        const qId = typeof question === 'object' ? question.id : question;
+                        radio.name = qId;
+                        radio.value = option.value;
+                        radio.style.marginRight = '8px';
+                        
+                        label.appendChild(radio);
+                        label.appendChild(document.createTextNode(option.text));
+                        
+                        optionsDiv.appendChild(label);
+                    });
+                    
+                    questionDiv.appendChild(optionsDiv);
+                    domainDiv.appendChild(questionDiv);
+                });
+                
+                formContainer.appendChild(domainDiv);
+            });
+        }
+
+        function submitPatientForm() {
+            // Собираем ответы
+            const answers = {};
+            const radioInputs = document.querySelectorAll('input[type="radio"]:checked');
+            
+            radioInputs.forEach(radio => {
+                answers[radio.name] = parseInt(radio.value);
+            });
+            
+            // Проверяем заполнение
+            let totalQuestions = 0;
+            SF36_QUESTIONS_FULL.forEach(domain => {
+                totalQuestions += domain.questions.length;
+            });
+            
+            if (Object.keys(answers).length < totalQuestions * 0.8) { // Минимум 80% ответов
+                alert('Пожалуйста, ответьте на большее количество вопросов');
+                return;
+            }
+            
+            // Сохраняем ответы
+            const response = {
+                answers: answers,
+                timestamp: new Date().toISOString(),
+                session: new URLSearchParams(window.location.search).get('session')
+            };
+            
+            // Загружаем существующие ответы
+            let existingResponses = [];
+            try {
+                const saved = localStorage.getItem('sf36_shared_responses');
+                existingResponses = saved ? JSON.parse(saved) : [];
+            } catch (error) {
+                console.error('Ошибка загрузки ответов:', error);
+            }
+            
+            // Добавляем новый ответ
+            existingResponses.push(response);
+            localStorage.setItem('sf36_shared_responses', JSON.stringify(existingResponses));
+            
+            // Показываем подтверждение
+            document.body.innerHTML = `
+                <div class="container" style="max-width: 600px; text-align: center;">
+                    <div class="header">
+                        <h1>✅ Спасибо за участие!</h1>
+                    </div>
+                    <div style="padding: 40px 20px;">
+                        <h3 style="color: #4CAF50; margin-bottom: 20px;">Ваши ответы успешно сохранены</h3>
+                        <p>Благодарим Вас за участие в опросе.</p>
+                        <p>Ваши ответы помогут в исследовании качества жизни.</p>
+                        <button class="btn" onclick="window.close()" style="margin-top: 30px;">
+                            Закрыть окно
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
